@@ -1,0 +1,72 @@
+{
+  "name": "JobApplication",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Job title"
+    },
+    "company": {
+      "type": "string",
+      "description": "Company name"
+    },
+    "job_link": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to the job posting"
+    },
+    "location": {
+      "type": "string",
+      "description": "Job location"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Application date"
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "description": "Application deadline"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "To Apply",
+        "Applied",
+        "Interview",
+        "Offer",
+        "Rejected"
+      ],
+      "default": "To Apply",
+      "description": "Current application status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes about the application"
+    }
+  },
+  "required": [
+    "title",
+    "company"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "$and": [
+            {
+              "role": "admin"
+            }
+          ]
+        }
+      ]
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+    "name": "LinkedInProfile",
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Person's name"
+      },
+      "title": {
+        "type": "string",
+        "description": "Current job title"
+      },
+      "company": {
+        "type": "string",
+        "description": "Current company"
+      },
+      "location": {
+        "type": "string",
+        "description": "Location"
+      },
+      "profile_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "LinkedIn profile URL"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "To Contact",
+          "Connected",
+          "Messaged",
+          "Follow-up",
+          "Meeting Scheduled",
+          "Responded",
+          "Not Interested"
+        ],
+        "default": "To Contact",
+        "description": "Current connection status"
+      },
+      "date_added": {
+        "type": "string",
+        "format": "date",
+        "description": "Date profile was added"
+      },
+      "last_contact": {
+        "type": "string",
+        "format": "date",
+        "description": "Last contact date"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Additional notes about the contact"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "rls": {
+      "read": {
+        "$or": [
+          {
+            "created_by": "{{user.email}}"
+          },
+          {
+            "$and": [
+              {
+                "role": "admin"
+              }
+            ]
+          }
+        ]
+      },
+      "write": {
+        "created_by": "{{user.email}}"
+      }
+    }
+  }
