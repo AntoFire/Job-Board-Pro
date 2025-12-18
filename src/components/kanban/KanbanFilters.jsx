@@ -132,7 +132,7 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="To Apply">To Apply</SelectItem>
+            <SelectItem value="To Apply">Wishlist</SelectItem>
             <SelectItem value="Applied">Applied</SelectItem>
             <SelectItem value="Interview">Interview</SelectItem>
             <SelectItem value="Offer">Offer</SelectItem>

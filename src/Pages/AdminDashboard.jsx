@@ -135,7 +135,7 @@ export default function AdminDashboard() {
 
   const getStatusColor = (status) => {
     const colors = {
-      "To Apply": "bg-gray-100 text-gray-700",
+      "To Apply": "bg-gray-100 text-gray-700", // "Wishlist" UI
       "Applied": "bg-blue-100 text-blue-700",
       "Waiting": "bg-yellow-100 text-yellow-700",
       "Follow-up": "bg-orange-100 text-orange-700",
@@ -154,7 +154,7 @@ export default function AdminDashboard() {
       { name: 'Interview', value: selectedStudent.stats.statusCounts['Interview'] || 0, color: '#9333ea' },
       { name: 'Offer', value: selectedStudent.stats.statusCounts['Offer'] || 0, color: '#22c55e' },
       { name: 'Rejected', value: selectedStudent.stats.statusCounts['Rejected'] || 0, color: '#ef4444' },
-      { name: 'To Apply', value: selectedStudent.stats.statusCounts['To Apply'] || 0, color: '#9ca3af' },
+      { name: 'Wishlist', value: selectedStudent.stats.statusCounts['To Apply'] || 0, color: '#9ca3af' },
     ].filter(d => d.value > 0);
     return data;
   }, [selectedStudent]);

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import JobSummaryModal from "./JobSummaryModal";
 import JobEditModal from "./JobEditModal";
+import { getFollowUpCheck } from "@/utils/reminderUtils";
 
 export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSelected, onToggleSelect }) {
     const [showSummary, setShowSummary] = useState(false);
@@ -35,6 +36,8 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
             default: return 'bg-gray-100 text-gray-700';
         }
     };
+
+    const reminder = getFollowUpCheck(job);
 
     const getJobTypeColor = (type) => {
         switch (type) {
@@ -144,6 +147,15 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
                         <div className="flex flex-wrap gap-1 mt-2">
                             <Badge variant="outline" className={`text-[10px] px-2 py-0 h-5 font-normal border ${getJobTypeColor(job.job_type)}`}>
                                 {job.job_type}
+                            </Badge>
+                        </div>
+                    )}
+
+                    {/* Follow-up Reminder Badge */}
+                    {reminder && (
+                        <div className="mt-2">
+                            <Badge variant="outline" className={`text-[10px] px-2 py-0 h-5 font-medium border flex items-center gap-1 w-fit ${reminder.color}`}>
+                                <span>⏰</span> {reminder.label}
                             </Badge>
                         </div>
                     )}

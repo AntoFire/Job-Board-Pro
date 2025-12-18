@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, ChevronDown, ChevronRight, CheckSquare, X, MoveRight, Briefcase, UserCheck, CheckCircle, XCircle } from "lucide-react";
 
 const STATUSES = [
-  { id: "To Apply", label: "To Apply", color: "bg-gray-100 text-gray-700" },
+  { id: "To Apply", label: "Wishlist", color: "bg-gray-100 text-gray-700" },
   { id: "Applied", label: "Applied", color: "bg-blue-100 text-blue-700" },
   { id: "Interview", label: "Interview", color: "bg-purple-100 text-purple-700" },
   { id: "Offer", label: "Offer", color: "bg-green-100 text-green-700" },

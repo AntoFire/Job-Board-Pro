@@ -145,7 +145,15 @@ export default function Dashboard() {
 
                 <KanbanBoard
                     jobs={filteredJobs}
-                    onJobMove={(id, status) => updateJobMutation.mutate({ id, data: { status } })}
+                    onJobMove={(id, status) => {
+                        const job = jobs.find(j => j.id === id);
+                        const updates = { status };
+                        // Reset date when moving from Wishlist to Applied
+                        if (job && job.status === "To Apply" && status === "Applied") {
+                            updates.created_date = new Date().toISOString();
+                        }
+                        updateJobMutation.mutate({ id, data: updates });
+                    }}
                     onJobDelete={(id) => deleteJobMutation.mutate(id)}
                     onJobUpdate={(id, data) => updateJobMutation.mutate({ id, data })}
                     onColumnDelete={(status) => deleteColumnMutation.mutate(status)}
