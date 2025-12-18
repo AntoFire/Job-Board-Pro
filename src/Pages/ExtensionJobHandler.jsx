@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, CheckCircle, AlertCircle, ArrowLeft } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { normalizeJobType } from "@/utils/jobTypeUtils";
 
 export default function ExtensionJobHandler() {
     const [searchParams] = useSearchParams();
@@ -101,7 +102,7 @@ export default function ExtensionJobHandler() {
                         status: 'Applied',
                         date: new Date().toISOString().split('T')[0],
                         uid: user.uid, // Pass UID explicitly
-                        job_type: jobType, // Include jobType
+                        job_type: normalizeJobType(jobType), // Include jobType normalized
                     };
 
                     const createdJob = await base44.entities.JobApplication.create(newJob);

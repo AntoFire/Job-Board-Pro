@@ -229,7 +229,7 @@ export const base44 = {
                 // Mock upload for now - returning local URL
                 return { file_url: URL.createObjectURL(file) };
             },
-            InvokeLLM: async ({ prompt, file_urls, apiKey }) => {
+            InvokeLLM: async ({ prompt, file_urls, apiKey, ...props }) => {
                 try {
                     const fileUrl = file_urls[0];
                     if (!fileUrl) throw new Error("No file URL provided");
@@ -247,7 +247,8 @@ export const base44 = {
                     });
 
                     // 3. Call Gemini API
-                    const apiURL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${apiKey}`;
+                    const selectedModel = props.model || "gemini-1.5-flash";
+                    const apiURL = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
 
                     const payload = {
                         contents: [{

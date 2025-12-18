@@ -42,7 +42,7 @@ export async function parseCVWithGemini(file, onProgress = () => { }) {
 
         const llmResponse = await base44.integrations.Core.InvokeLLM({
             apiKey,
-            model: "gemini-1.5-pro",
+            model: "gemini-1.5-flash",
             prompt: prompt,
             file_urls: [file_url]
         });

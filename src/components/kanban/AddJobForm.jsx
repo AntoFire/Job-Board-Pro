@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Link2, Upload, Loader2, CheckCircle, AlertCircle, Edit, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { normalizeJobType, JOB_TYPES } from "@/utils/jobTypeUtils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AddJobForm({ isOpen, onClose, onJobAdded }) {
   const [urlInput, setUrlInput] = useState("");
@@ -56,7 +58,8 @@ Be concise and extract only the key information. If the deadline is not clearly 
       notes: result.notes || "",
       job_link: url,
       date: new Date().toISOString().split('T')[0],
-      status: "To Apply"
+      status: "To Apply",
+      job_type: "Other"
     };
   };
 
@@ -186,6 +189,7 @@ Be concise and extract only the key information. If the deadline is not clearly 
       const hasTitle = headers.includes('title');
       const hasCompany = headers.includes('company');
       const urlIndex = headers.findIndex(h => h === 'url' || h === 'job_link' || h === 'link');
+      const typeIndex = headers.findIndex(h => h === 'type' || h === 'job_type' || h === 'contract');
 
       // Helper to get value by header name
       const getValue = (rowValues, headerName) => {
@@ -220,7 +224,8 @@ Be concise and extract only the key information. If the deadline is not clearly 
               deadline: getValue(rowValues, 'deadline') || '',
               status: getValue(rowValues, 'status') || 'To Apply',
               notes: getValue(rowValues, 'notes') || '',
-              date: getValue(rowValues, 'date') || new Date().toISOString().split('T')[0]
+              date: getValue(rowValues, 'date') || new Date().toISOString().split('T')[0],
+              job_type: normalizeJobType(typeIndex !== -1 ? rowValues[typeIndex] : '')
             });
             continue;
           }
@@ -415,6 +420,23 @@ Be concise and extract only the key information. If the deadline is not clearly 
                   className="h-9"
                 />
               </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="review-type" className="text-xs">Job Type</Label>
+                <Select
+                  value={reviewJob.job_type || "Other"}
+                  onValueChange={(val) => updateReviewJob("job_type", val)}
+                >
+                  <SelectTrigger className="h-9">
+                    <SelectValue placeholder="Select Type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {JOB_TYPES.filter(t => t !== "All Types").map(type => (
+                      <SelectItem key={type} value={type}>{type}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="space-y-1">
@@ -512,6 +534,19 @@ Be concise and extract only the key information. If the deadline is not clearly 
                       placeholder="Deadline"
                       className="h-8 text-sm"
                     />
+                    <Select
+                      value={job.job_type || "Other"}
+                      onValueChange={(val) => updateBatchJob(index, "job_type", val)}
+                    >
+                      <SelectTrigger className="h-8 text-sm">
+                        <SelectValue placeholder="Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {JOB_TYPES.filter(t => t !== "All Types").map(type => (
+                          <SelectItem key={type} value={type}>{type}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   <Textarea

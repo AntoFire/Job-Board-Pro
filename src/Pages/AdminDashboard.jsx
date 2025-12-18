@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import {
   Users, Briefcase, TrendingUp, Activity, Calendar, MapPin, Building2,
-  Search, ChevronRight, X, Mail, Filter, GraduationCap, Globe
+  Search, ChevronRight, X, Mail, Filter, GraduationCap, Globe, ExternalLink
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -438,8 +438,14 @@ export default function AdminDashboard() {
                           </div>
                         </div>
                         {job.job_link && (
-                          <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="opacity-0 group-hover:opacity-100 p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-all">
-                            <Globe className="w-4 h-4" />
+                          <a
+                            href={job.job_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors"
+                            title="Open Job Link"
+                          >
+                            <ExternalLink className="w-4 h-4" />
                           </a>
                         )}
                       </div>

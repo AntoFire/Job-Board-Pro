@@ -4,12 +4,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
+import { JOB_TYPES } from "@/utils/jobTypeUtils";
 
 export default function KanbanFilters({ jobs, onFilterChange }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [selectedJobType, setSelectedJobType] = useState("All Types");
 
   // Get unique companies and locations from jobs
   const companies = [...new Set(jobs.map(job => job.company).filter(Boolean))].sort();
@@ -20,7 +22,8 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
       searchTerm,
       company: selectedCompany,
       location: selectedLocation,
-      status: selectedStatus
+      status: selectedStatus,
+      jobType: selectedJobType
     });
   };
 
@@ -29,20 +32,22 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
     setSelectedCompany("all");
     setSelectedLocation("all");
     setSelectedStatus("all");
+    setSelectedJobType("All Types");
     onFilterChange({
       searchTerm: "",
       company: "all",
       location: "all",
-      status: "all"
+      status: "all",
+      jobType: "All Types"
     });
   };
 
-  const hasActiveFilters = searchTerm || selectedCompany !== "all" || selectedLocation !== "all" || selectedStatus !== "all";
+  const hasActiveFilters = searchTerm || selectedCompany !== "all" || selectedLocation !== "all" || selectedStatus !== "all" || selectedJobType !== "All Types";
 
   // Apply filters when any value changes
   React.useEffect(() => {
     handleFilterChange();
-  }, [searchTerm, selectedCompany, selectedLocation, selectedStatus]);
+  }, [searchTerm, selectedCompany, selectedLocation, selectedStatus, selectedJobType]);
 
   return (
     <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 space-y-4">
@@ -64,7 +69,7 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
         {/* Search Input */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -75,6 +80,20 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
             className="pl-9 h-10"
           />
         </div>
+
+        {/* Job Type Filter */}
+        <Select value={selectedJobType} onValueChange={setSelectedJobType}>
+          <SelectTrigger className="h-10">
+            <SelectValue placeholder="Job Type" />
+          </SelectTrigger>
+          <SelectContent>
+            {JOB_TYPES.map(type => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {/* Company Filter */}
         <Select value={selectedCompany} onValueChange={setSelectedCompany}>
@@ -124,3 +143,4 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
     </div>
   );
 }
+

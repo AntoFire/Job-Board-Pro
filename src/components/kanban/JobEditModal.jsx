@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { JOB_TYPES } from "@/utils/jobTypeUtils";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -90,12 +92,19 @@ export default function JobEditModal({ job, isOpen, onClose, onSave }) {
 
             <div className="space-y-2">
               <Label htmlFor="edit-job-type">Job Type</Label>
-              <Input
-                id="edit-job-type"
-                value={formData.job_type}
-                onChange={(e) => handleChange("job_type", e.target.value)}
-                placeholder="e.g., CDI, Stage, Contract"
-              />
+              <Select
+                value={formData.job_type || "Other"}
+                onValueChange={(val) => handleChange("job_type", val)}
+              >
+                <SelectTrigger className="h-10">
+                  <SelectValue placeholder="Select Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {JOB_TYPES.filter(t => t !== "All Types").map(type => (
+                    <SelectItem key={type} value={type}>{type}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">

@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MoreHorizontal, Trash2, Edit, MapPin, Building2, Calendar, GripVertical, CheckCircle2 } from "lucide-react";
+import { MoreHorizontal, Trash2, Edit, MapPin, Building2, Calendar, GripVertical, CheckCircle2, ExternalLink } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -33,6 +33,17 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
             case 'Offer': return 'bg-green-100 text-green-700 hover:bg-green-200';
             case 'Rejected': return 'bg-red-100 text-red-700 hover:bg-red-200';
             default: return 'bg-gray-100 text-gray-700';
+        }
+    };
+
+    const getJobTypeColor = (type) => {
+        switch (type) {
+            case 'CDI': return 'bg-blue-50 text-blue-700 border-blue-200';
+            case 'CDD': return 'bg-orange-50 text-orange-700 border-orange-200';
+            case 'Alternance': return 'bg-purple-50 text-purple-700 border-purple-200';
+            case 'Stage': return 'bg-green-50 text-green-700 border-green-200';
+            case 'Freelance': return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+            default: return 'bg-gray-50 text-gray-600 border-gray-200';
         }
     };
 
@@ -76,7 +87,18 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
 
                         {/* Action Menu (Visible on Hover or Touch) */}
                         {!isSelectionMode && (
-                            <div onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
+                                {job.job_link && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-indigo-600"
+                                        onClick={() => window.open(job.job_link, '_blank')}
+                                        title="Open Job Posting"
+                                    >
+                                        <ExternalLink className="w-4 h-4" />
+                                    </Button>
+                                )}
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon" className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -117,6 +139,15 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
                         </div>
                     </div>
 
+                    {/* Job Type Badge */}
+                    {job.job_type && job.job_type !== "Other" && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                            <Badge variant="outline" className={`text-[10px] px-2 py-0 h-5 font-normal border ${getJobTypeColor(job.job_type)}`}>
+                                {job.job_type}
+                            </Badge>
+                        </div>
+                    )}
+
                     {/* Tags / Badges (Optional - e.g. remote, salary) */}
                     {job.tags && job.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1">
@@ -156,7 +187,10 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
                     job={job}
                     isOpen={showEdit}
                     onClose={() => setShowEdit(false)}
-                    onUpdate={onUpdate}
+                    onSave={(data) => {
+                        onUpdate(job.id, data);
+                        setShowEdit(false);
+                    }}
                 />
             )}
         </>

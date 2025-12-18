@@ -17,6 +17,7 @@ export default function Dashboard() {
         search: "",
         company: "",
         dateRange: "all", // all, today, week, month
+        jobType: "All Types"
     });
 
     const queryClient = useQueryClient();
@@ -102,10 +103,22 @@ export default function Dashboard() {
     const filteredJobs = jobs.filter(job => {
         const searchMatch = !filters.search ||
             job.title?.toLowerCase().includes(filters.search.toLowerCase()) ||
+
             job.company?.toLowerCase().includes(filters.search.toLowerCase());
 
+        const typeMatch = filters.jobType === "All Types" || (() => {
+            // Apply normalization on the fly if needed, or rely on stored data
+            // Use loose matching to be safe
+            if (!job.job_type) return filters.jobType === "Other";
+            return job.job_type === filters.jobType;
+        })();
+
+        const companyMatch = filters.company === "all" || job.company === filters.company;
+        const locationMatch = !filters.location || filters.location === "all" || job.location === filters.location; // Safe access
+        const statusMatch = !filters.status || filters.status === "all" || job.status === filters.status;
+
         // Date filters can be implemented here if needed
-        return searchMatch;
+        return searchMatch && typeMatch && companyMatch && locationMatch && statusMatch;
     });
 
     if (isJobsLoading) {
