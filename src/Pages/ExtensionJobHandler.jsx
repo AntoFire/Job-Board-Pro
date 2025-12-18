@@ -99,7 +99,7 @@ export default function ExtensionJobHandler() {
                         job_link: jobLink,
                         location,
                         notes: description ? `Imported from extension.\n\n${description}` : 'Imported from extension',
-                        status: 'Applied',
+                        status: 'To Apply',
                         date: new Date().toISOString().split('T')[0],
                         uid: user.uid, // Pass UID explicitly
                         job_type: normalizeJobType(jobType), // Include jobType normalized
