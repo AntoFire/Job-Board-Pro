@@ -4,6 +4,9 @@ import ExperienceSection from "@/components/profile/ExperienceSection";
 import EducationSection from "@/components/profile/EducationSection";
 import { parseCVWithGemini } from "@/utils/aiCVParser";
 import { useToast } from "@/components/ui/use-toast";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Save, Loader2 } from "lucide-react";
 
 const MyProfile = () => {
     const { toast } = useToast();
@@ -26,8 +29,61 @@ const MyProfile = () => {
         cv_file_url: ""
     });
 
-    // Load initial data (Mock for now, or from backend if I knew the fetch logic)
-    // Assuming empty start or local storage. Kept simple for restoration.
+    // Load initial data
+    useEffect(() => {
+        const loadProfile = async () => {
+            try {
+                const currentUser = await base44.auth.me();
+                setUser(currentUser);
+
+                // Populate form data if exists
+                if (currentUser) {
+                    setFormData(prev => ({
+                        ...prev,
+                        bio: currentUser.bio || "",
+                        skills: currentUser.skills || [],
+                        preferred_industries: currentUser.preferred_industries || [],
+                        language: currentUser.language || "en",
+                        certifications: currentUser.certifications || [],
+                        professional_experience: currentUser.professional_experience || [],
+                        education: currentUser.education || [],
+                        cv_file_url: currentUser.cv_file_url || ""
+                    }));
+                }
+            } catch (error) {
+                console.error("Failed to load profile:", error);
+                toast({
+                    title: "Error Loading Profile",
+                    description: "Could not fetch user data. Please try again.",
+                    variant: "destructive"
+                });
+            }
+        };
+        loadProfile();
+    }, []);
+
+    const [isSaving, setIsSaving] = useState(false);
+
+    const handleSaveProfile = async () => {
+        setIsSaving(true);
+        try {
+            await base44.auth.updateMe(formData);
+            toast({
+                title: "Profile Saved",
+                description: "Your changes have been updated successfully.",
+                className: "bg-green-50 border-green-200 text-green-900"
+            });
+        } catch (error) {
+            console.error("Save error:", error);
+            toast({
+                title: "Save Failed",
+                description: "Could not save changes. Please try again.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     const handleCVUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -126,7 +182,19 @@ const MyProfile = () => {
 
 
     return (
-        <div className="flex flex-col md:flex-row gap-6 p-6 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row gap-6 p-6 max-w-7xl mx-auto relative">
+
+            {/* Save Button Floating/Fixed or Top Right */}
+            <div className="fixed bottom-6 right-6 md:absolute md:top-6 md:bottom-auto md:right-6 z-50">
+                <Button
+                    onClick={handleSaveProfile}
+                    disabled={isSaving}
+                    className="shadow-lg bg-indigo-600 hover:bg-indigo-700 text-white gap-2 rounded-full px-6 py-6 h-auto text-lg transition-transform hover:scale-105"
+                >
+                    {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                    Save Changes
+                </Button>
+            </div>
             {/* Sidebar */}
             <div className="w-full md:w-1/3 lg:w-1/4 shrink-0">
                 <ProfileSidebar

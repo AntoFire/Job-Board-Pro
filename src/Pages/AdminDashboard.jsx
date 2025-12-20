@@ -16,12 +16,14 @@ import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from "recharts";
+import AdminStudentDetail from "@/components/admin/AdminStudentDetail";
 
 export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStudent, setSelectedStudent] = useState(null);
+  const [showFullProfile, setShowFullProfile] = useState(false);
 
   // Check if current user is admin
   useEffect(() => {
@@ -285,9 +287,20 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+
+
                 <div className="text-right">
                   <div className="text-3xl font-bold text-gray-900">{selectedStudent.stats.totalApplications}</div>
-                  <div className="text-sm text-gray-500">Total Applications</div>
+                  <div className="text-sm text-gray-500 mb-2">Total Applications</div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 text-indigo-600 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 mt-2"
+                    onClick={() => setShowFullProfile(true)}
+                  >
+                    <Users className="w-4 h-4" />
+                    View Full Profile
+                  </Button>
                 </div>
               </div>
 
@@ -310,47 +323,49 @@ export default function AdminDashboard() {
             </div>
 
             {/* OFFERS SECTION (Highlighted) */}
-            {selectedStudent.jobs.filter(j => j.status === 'Offer').length > 0 && (
-              <div className="space-y-4">
-                <h2 className="text-lg font-bold text-green-700 flex items-center gap-2">
-                  <span className="text-xl">🎉</span>
-                  Offers Received
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {selectedStudent.jobs.filter(j => j.status === 'Offer').map(job => (
-                    <div key={job.id} className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-5 border border-green-200 shadow-sm flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="font-bold text-gray-900 text-lg">{job.title}</h3>
-                            <div className="flex items-center gap-2 text-green-800 font-medium">
-                              <Building2 className="w-4 h-4" />
-                              {job.company}
+            {
+              selectedStudent.jobs.filter(j => j.status === 'Offer').length > 0 && (
+                <div className="space-y-4">
+                  <h2 className="text-lg font-bold text-green-700 flex items-center gap-2">
+                    <span className="text-xl">🎉</span>
+                    Offers Received
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {selectedStudent.jobs.filter(j => j.status === 'Offer').map(job => (
+                      <div key={job.id} className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-5 border border-green-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <h3 className="font-bold text-gray-900 text-lg">{job.title}</h3>
+                              <div className="flex items-center gap-2 text-green-800 font-medium">
+                                <Building2 className="w-4 h-4" />
+                                {job.company}
+                              </div>
                             </div>
+                            <Badge className="bg-green-600 text-white hover:bg-green-700 border-none shadow-sm">
+                              OFFER
+                            </Badge>
                           </div>
-                          <Badge className="bg-green-600 text-white hover:bg-green-700 border-none shadow-sm">
-                            OFFER
-                          </Badge>
+                          <div className="mt-4 flex items-center gap-4 text-sm text-green-800/80">
+                            {job.location && (
+                              <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
+                            )}
+                            <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {format(new Date(job.created_date), "MMM d")}</span>
+                          </div>
                         </div>
-                        <div className="mt-4 flex items-center gap-4 text-sm text-green-800/80">
-                          {job.location && (
-                            <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {job.location}</span>
+                        <div className="mt-4 pt-3 border-t border-green-200/60 flex justify-end">
+                          {job.job_link && (
+                            <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-green-700 hover:text-green-900 flex items-center gap-1">
+                              View Details <Globe className="w-3 h-3" />
+                            </a>
                           )}
-                          <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {format(new Date(job.created_date), "MMM d")}</span>
                         </div>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-green-200/60 flex justify-end">
-                        {job.job_link && (
-                          <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-green-700 hover:text-green-900 flex items-center gap-1">
-                            View Details <Globe className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )
+            }
 
             {/* Analytics Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -388,7 +403,7 @@ export default function AdminDashboard() {
               <Card className="border-none shadow-sm lg:col-span-2">
                 <CardHeader><CardTitle className="text-sm font-medium text-gray-500">Overview</CardTitle></CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     <div className="p-4 bg-purple-50 rounded-lg border border-purple-100 text-center">
                       <div className="text-2xl font-bold text-purple-700">{selectedStudent.stats.interviews}</div>
                       <div className="text-xs text-purple-600 font-medium">Interviews</div>
@@ -405,84 +420,104 @@ export default function AdminDashboard() {
                       <div className="text-2xl font-bold text-blue-700">{chartData.find(d => d.name === 'Applied')?.value || 0}</div>
                       <div className="text-xs text-blue-600 font-medium">Applied</div>
                     </div>
+                    <div className="p-4 bg-gray-50 rounded-lg border border-gray-100 text-center">
+                      <div className="text-2xl font-bold text-gray-700">{chartData.find(d => d.name === 'Wishlist')?.value || 0}</div>
+                      <div className="text-xs text-gray-600 font-medium">Wishlist</div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-            </div>
+              {/* Applications List (Mini Kanban) */}
+              <div className="space-y-4">
+                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <Briefcase className="w-5 h-5" />
+                  Application History ({selectedStudent.jobs.length})
+                </h2>
 
-            {/* Applications List */}
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Briefcase className="w-5 h-5" />
-                Application History ({selectedStudent.jobs.length})
-              </h2>
-
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 {!selectedStudent.jobs.length ? (
-                  <div className="p-8 text-center text-gray-500">No applications found.</div>
+                  <div className="p-8 text-center text-gray-500 bg-white rounded-xl border border-gray-200">
+                    No applications found.
+                  </div>
                 ) : (
-                  <div className="divide-y divide-gray-100">
-                    {selectedStudent.jobs.map(job => (
-                      <div key={job.id} className="p-4 hover:bg-gray-50 flex items-center justify-between group transition-colors">
-                        <div className="flex-1 min-w-0 pr-4">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold text-gray-900 truncate">{job.title}</h3>
-                            <Badge className={`${getStatusColor(job.status)} text-[10px] px-1.5 py-0`}>
-                              {job.status}
-                            </Badge>
+                  <div className="flex gap-4 overflow-x-auto pb-4 pt-2 snap-x">
+                    {["To Apply", "Applied", "Interview", "Offer", "Rejected"].map(status => {
+                      const statusJobs = selectedStudent.jobs.filter(j => j.status === status);
+                      if (statusJobs.length === 0) return null;
+
+                      return (
+                        <div key={status} className="min-w-[280px] w-[280px] flex-shrink-0 flex flex-col gap-3 snap-start">
+                          <div className="flex items-center justify-between px-1">
+                            <h4 className="font-semibold text-gray-700 text-sm flex items-center gap-2">
+                              <div className={`w-2 h-2 rounded-full ${status === 'Offer' ? 'bg-green-500' : status === 'Rejected' ? 'bg-red-500' : status === 'Interview' ? 'bg-purple-500' : 'bg-blue-500'}`} />
+                              {status === "To Apply" ? "Wishlist" : status}
+                              <span className="text-gray-400 font-normal ml-1">({statusJobs.length})</span>
+                            </h4>
                           </div>
-                          <div className="flex items-center gap-4 text-sm text-gray-500">
-                            <span className="font-medium text-gray-700">{job.company}</span>
-                            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {job.location || "Remote"}</span>
-                            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {format(new Date(job.created_date), "MMM d")}</span>
+
+                          <div className="flex flex-col gap-2">
+                            {statusJobs.map(job => (
+                              <div key={job.id} className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow group relative">
+                                <div className="flex justify-between items-start gap-2">
+                                  <h5 className="font-semibold text-gray-900 text-sm line-clamp-1">{job.title}</h5>
+                                  {job.job_link && (
+                                    <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-indigo-600">
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                  )}
+                                </div>
+                                <div className="text-xs text-gray-500 font-medium mt-1">{job.company}</div>
+                                <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-400">
+                                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {job.location || "Remote"}</span>
+                                  <span className="flex items-center gap-1 ml-auto"><Calendar className="w-3 h-3" /> {format(new Date(job.created_date), "MMM d")}</span>
+                                </div>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                        {job.job_link && (
-                          <a
-                            href={job.job_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors"
-                            title="Open Job Link"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* LinkedIn Profiles List */}
-            {selectedStudent.profiles.length > 0 && (
-              <div className="space-y-4">
-                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Tracked Recruiters ({selectedStudent.profiles.length})
-                </h2>
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {selectedStudent.profiles.map(p => (
-                      <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 bg-slate-50">
-                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-bold shrink-0">
-                          {p.name?.[0].toUpperCase()}
+              {/* LinkedIn Profiles List */}
+              {selectedStudent.profiles.length > 0 && (
+                <div className="space-y-4">
+                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    Tracked Recruiters ({selectedStudent.profiles.length})
+                  </h2>
+                  <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {selectedStudent.profiles.map(p => (
+                        <div key={p.id} className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 bg-slate-50">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-bold shrink-0">
+                            {p.name?.[0].toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm truncate">{p.name}</p>
+                            <p className="text-xs text-gray-500 truncate">{p.company} • {p.status}</p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-sm truncate">{p.name}</p>
-                          <p className="text-xs text-gray-500 truncate">{p.company} • {p.status}</p>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-
+              )}
+            </div>
+            )
+          }
           </div>
         )}
       </div>
+
+      {/* Full Profile Overlay */}
+      {showFullProfile && selectedStudent && (
+        <AdminStudentDetail
+          student={selectedStudent}
+          onClose={() => setShowFullProfile(false)}
+        />
+      )}
     </div>
   );
 }
