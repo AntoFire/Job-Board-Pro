@@ -147,10 +147,12 @@ const MyProfile = () => {
             professional_experience: prev.professional_experience.filter((_, i) => i !== index)
         }));
     };
-    const handleUpdateExperience = (index, updatedExp) => {
+    const handleUpdateExperience = (index, field, value) => {
         setFormData(prev => ({
             ...prev,
-            professional_experience: prev.professional_experience.map((exp, i) => i === index ? updatedExp : exp)
+            professional_experience: prev.professional_experience.map((exp, i) =>
+                i === index ? { ...exp, [field]: value } : exp
+            )
         }));
     };
 
@@ -166,10 +168,12 @@ const MyProfile = () => {
             education: prev.education.filter((_, i) => i !== index)
         }));
     };
-    const handleUpdateEducation = (index, updatedEdu) => {
+    const handleUpdateEducation = (index, field, value) => {
         setFormData(prev => ({
             ...prev,
-            education: prev.education.map((edu, i) => i === index ? updatedEdu : edu)
+            education: prev.education.map((edu, i) =>
+                i === index ? { ...edu, [field]: value } : edu
+            )
         }));
     };
 
