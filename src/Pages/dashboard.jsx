@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import KanbanBoard from "@/components/kanban/KanbanBoard";
 import AddJobForm from "@/components/kanban/AddJobForm";
 import KanbanFilters from "@/components/kanban/KanbanFilters";
+import WatcherList from "@/components/watcher/WatcherList";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ export default function Dashboard() {
     const [currentUser, setCurrentUser] = useState(null);
     const [isCheckingAuth, setIsCheckingAuth] = useState(true);
     const [showAddJob, setShowAddJob] = useState(false);
+    const [showWatchers, setShowWatchers] = useState(false);
     const [filters, setFilters] = useState({
         search: "",
         company: "",
@@ -137,12 +139,21 @@ export default function Dashboard() {
 
                     <div className="flex items-center gap-3">
                         <KanbanFilters jobs={jobs} onFilterChange={setFilters} />
+                        <Button variant="outline" onClick={() => setShowWatchers(true)} className="gap-2 border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+                            <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                            </span>
+                            Watchers
+                        </Button>
                         <Button onClick={() => setShowAddJob(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
                             <Plus className="w-4 h-4 mr-2" />
                             New Application
                         </Button>
                     </div>
                 </div>
+
+                {showWatchers && <WatcherList isOpen={showWatchers} onClose={() => setShowWatchers(false)} />}
 
                 <KanbanBoard
                     jobs={filteredJobs}
