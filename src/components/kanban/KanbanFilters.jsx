@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
+import { normalizeLocation } from "@/utils/locationUtils";
 import { JOB_TYPES } from "@/utils/jobTypeUtils";
 
 export default function KanbanFilters({ jobs, onFilterChange }) {
@@ -15,7 +16,9 @@ export default function KanbanFilters({ jobs, onFilterChange }) {
 
   // Get unique companies and locations from jobs
   const companies = [...new Set(jobs.map(job => job.company).filter(Boolean))].sort();
-  const locations = [...new Set(jobs.map(job => job.location).filter(Boolean))].sort();
+
+  // Normalize locations using the utility/regex strategy
+  const locations = [...new Set(jobs.map(job => normalizeLocation(job.location)).filter(Boolean))].sort();
 
   const handleFilterChange = () => {
     onFilterChange({

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
+import { normalizeLocation } from "@/utils/locationUtils";
 
 export default function Dashboard() {
     const [currentUser, setCurrentUser] = useState(null);
@@ -114,7 +115,7 @@ export default function Dashboard() {
         })();
 
         const companyMatch = filters.company === "all" || job.company === filters.company;
-        const locationMatch = !filters.location || filters.location === "all" || job.location === filters.location; // Safe access
+        const locationMatch = !filters.location || filters.location === "all" || normalizeLocation(job.location) === filters.location;
         const statusMatch = !filters.status || filters.status === "all" || job.status === filters.status;
 
         // Date filters can be implemented here if needed
