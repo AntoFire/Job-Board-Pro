@@ -2,6 +2,11 @@ const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const axios = require("axios");
 const cors = require("cors")({ origin: true });
+const { Resend } = require("resend");
+
+// Initialize Resend with API Key (Best practice: use functions.config().resend.key)
+// For dev, you can use a placeholder or process.env
+const resend = new Resend(process.env.RESEND_API_KEY || "re_123456789");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -80,6 +85,26 @@ exports.incomingJobWebhook = functions.https.onRequest(async (req, res) => {
             if (matchedJobs.length > 0) {
                 // 3. ACTION: Save to "Notifications" collection or Send Email
                 // For this demo, we'll create a simple notification record
+                const userSnapshot = await db.collection("users").doc(watcher.uid).get();
+                const userEmail = userSnapshot.exists ? userSnapshot.data().email : null;
+
+                if (userEmail) {
+                    await resend.emails.send({
+                        from: 'Job Board Pro <alerts@yourdomain.com>',
+                        to: userEmail,
+                        subject: `🎯 ${matchedJobs.length} New Jobs Found: ${watcher.name}`,
+                        html: `
+                          <h1>New Opportunities Found!</h1>
+                          <p>We found <strong>${matchedJobs.length}</strong> new jobs matching your watcher <em>${watcher.name}</em>.</p>
+                          <ul>
+                            ${matchedJobs.map(job => `<li><a href="${job.url}">${job.title}</a></li>`).join('')}
+                          </ul>
+                          <p>Good luck!<br/>Job Board Pro Team</p>
+                        `
+                    });
+                    console.log(`Email sent to ${userEmail}`);
+                }
+
                 await db.collection("notifications").add({
                     uid: watcher.uid,
                     type: "job_alert",
