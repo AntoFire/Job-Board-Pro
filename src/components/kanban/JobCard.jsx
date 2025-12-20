@@ -136,9 +136,16 @@ export default function JobCard({ job, onDelete, onUpdate, isSelectionMode, isSe
                                 </div>
                             )}
                         </div>
-                        <div className="flex items-center text-gray-400" title={`Created: ${new Date(job.created_date).toLocaleDateString()}`}>
-                            <Calendar className="w-3 h-3 mr-1" />
-                            <span>{formatDate(job.created_date)}</span>
+
+                        <div className="flex items-center gap-2">
+                            {/* Status Badge */}
+                            <Badge variant="secondary" className={`text-[10px] px-1.5 h-5 font-medium border-none ${getStatusColor(job.status)}`}>
+                                {job.status === 'To Apply' ? 'Wishlist' : job.status}
+                            </Badge>
+                            <div className="flex items-center text-gray-400" title={`Created: ${new Date(job.created_date).toLocaleDateString()}`}>
+                                <Calendar className="w-3 h-3 mr-1" />
+                                <span>{formatDate(job.created_date)}</span>
+                            </div>
                         </div>
                     </div>
 

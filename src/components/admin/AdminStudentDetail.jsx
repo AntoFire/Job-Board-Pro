@@ -182,36 +182,36 @@ const AdminStudentDetail = ({ student, onClose }) => {
                     {!student.jobs || student.jobs.length === 0 ? (
                         <p className="text-gray-400 italic text-sm">No applications found.</p>
                     ) : (
-                        <div className="flex gap-4 overflow-x-auto pb-4 pt-2 snap-x">
+                        <div className="flex gap-6 overflow-x-auto pb-6 pt-2 snap-x px-1">
                             {["To Apply", "Applied", "Interview", "Offer", "Rejected"].map(status => {
                                 const statusJobs = student.jobs.filter(j => j.status === status);
                                 if (statusJobs.length === 0) return null;
 
                                 return (
-                                    <div key={status} className="min-w-[280px] w-[280px] flex-shrink-0 flex flex-col gap-3 snap-start">
-                                        <div className="flex items-center justify-between px-1">
-                                            <h4 className="font-semibold text-gray-700 text-sm flex items-center gap-2">
-                                                <div className={`w-2 h-2 rounded-full ${status === 'Offer' ? 'bg-green-500' : status === 'Rejected' ? 'bg-red-500' : status === 'Interview' ? 'bg-purple-500' : 'bg-blue-500'}`} />
+                                    <div key={status} className="min-w-[350px] flex-1 flex flex-col gap-4 snap-start">
+                                        <div className="flex items-center justify-between px-2">
+                                            <h4 className="font-bold text-gray-800 text-base flex items-center gap-2">
+                                                <div className={`w-3 h-3 rounded-full ${status === 'Offer' ? 'bg-green-500' : status === 'Rejected' ? 'bg-red-500' : status === 'Interview' ? 'bg-purple-500' : 'bg-blue-500'}`} />
                                                 {status === "To Apply" ? "Wishlist" : status}
                                                 <span className="text-gray-400 font-normal ml-1">({statusJobs.length})</span>
                                             </h4>
                                         </div>
 
-                                        <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-3">
                                             {statusJobs.map(job => (
-                                                <div key={job.id} className="bg-slate-50 p-3 rounded-lg border border-gray-100 shadow-sm hover:border-indigo-200 transition-colors group relative">
-                                                    <div className="flex justify-between items-start gap-2">
-                                                        <h5 className="font-semibold text-gray-900 text-sm line-clamp-1">{job.title}</h5>
+                                                <div key={job.id} className="bg-slate-50 p-5 rounded-xl border border-gray-100 shadow-sm hover:border-indigo-200 transition-colors group relative">
+                                                    <div className="flex justify-between items-start gap-4">
+                                                        <h5 className="font-bold text-gray-900 text-lg leading-tight break-words">{job.title}</h5>
                                                         {job.job_link && (
-                                                            <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-indigo-600">
-                                                                <ExternalLink className="w-3 h-3" />
+                                                            <a href={job.job_link} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-indigo-600 flex-shrink-0">
+                                                                <ExternalLink className="w-5 h-5" />
                                                             </a>
                                                         )}
                                                     </div>
-                                                    <div className="text-xs text-gray-600 font-medium mt-1">{job.company}</div>
-                                                    <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-400">
-                                                        <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {job.location || "Remote"}</span>
-                                                        <span className="flex items-center gap-1 ml-auto"><Calendar className="w-3 h-3" /> {new Date(job.created_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                                                    <div className="text-gray-600 font-medium mt-2 text-sm">{job.company}</div>
+                                                    <div className="flex items-center gap-4 mt-4 text-xs text-gray-500">
+                                                        <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {job.location || "Remote"}</span>
+                                                        <span className="flex items-center gap-1.5 ml-auto"><Calendar className="w-4 h-4" /> {new Date(job.created_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
                                                     </div>
                                                 </div>
                                             ))}

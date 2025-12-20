@@ -15,10 +15,24 @@ const STATUSES = [
 ];
 
 export default function KanbanBoard({ jobs, onJobMove, onJobDelete, onJobUpdate, onColumnDelete }) {
+  // ... (keep previous imports)
+
   const [collapsedCompanies, setCollapsedCompanies] = useState({});
+  const [collapsedDates, setCollapsedDates] = useState({});
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedJobs, setSelectedJobs] = useState([]);
 
+  const toggleDateCollapse = (statusId, dateKey) => {
+    const key = `${statusId}-${dateKey}`;
+    setCollapsedDates(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
+
+  // ... (existing functions)
+
+  // ... inside render ...
   const toggleSelectionMode = () => {
     setIsSelectionMode(!isSelectionMode);
     setSelectedJobs([]);
@@ -154,6 +168,8 @@ export default function KanbanBoard({ jobs, onJobMove, onJobDelete, onJobUpdate,
     }));
   };
 
+
+
   return (
     <div className="relative">
       <div className="flex justify-between items-center mb-4 px-1">
@@ -188,8 +204,17 @@ export default function KanbanBoard({ jobs, onJobMove, onJobDelete, onJobUpdate,
         <div className="flex gap-4 overflow-x-auto pb-24 px-1">
           {STATUSES.map((status) => {
             const statusJobs = getJobsByStatus(status.id);
-            const groupedJobs = groupJobsByCompany(statusJobs);
-            const companies = Object.keys(groupedJobs);
+
+            // Group by Date (YYYY-MM-DD)
+            const jobsByDate = statusJobs.reduce((acc, job) => {
+              const dateKey = new Date(job.created_date).toISOString().split('T')[0];
+              if (!acc[dateKey]) acc[dateKey] = [];
+              acc[dateKey].push(job);
+              return acc;
+            }, {});
+
+            // Sort Dates Descending
+            const sortedDates = Object.keys(jobsByDate).sort((a, b) => new Date(b) - new Date(a));
 
             return (
               <div key={status.id} className="flex-shrink-0 w-80">
@@ -225,77 +250,71 @@ export default function KanbanBoard({ jobs, onJobMove, onJobDelete, onJobUpdate,
                       className={`min-h-[200px] bg-gray-50 rounded-lg p-3 space-y-3 transition-colors ${snapshot.isDraggingOver ? "bg-indigo-50 ring-2 ring-indigo-200" : ""
                         } `}
                     >
-                      {companies.length === 0 && !snapshot.isDraggingOver ? (
+                      {statusJobs.length === 0 && !snapshot.isDraggingOver ? (
                         <div className="text-center py-8 text-sm text-gray-400">
-                          No applications yet
+                          Drop applications here
                         </div>
-                      ) : (
-                        companies.map((company) => {
-                          const companyJobs = groupedJobs[company];
-                          const isCollapsed = collapsedCompanies[`${status.id} -${company} `];
+                      ) : sortedDates.map((dateKey) => {
+                        const dateJobs = jobsByDate[dateKey];
+                        const displayDate = new Date(dateKey).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+                        const isToday = new Date(dateKey).toDateString() === new Date().toDateString();
+                        const isYesterday = new Date(dateKey).toDateString() === new Date(Date.now() - 86400000).toDateString();
+                        const headerLabel = isToday ? "Today" : isYesterday ? "Yesterday" : displayDate;
 
-                          return (
-                            <div key={company} className="space-y-2">
-                              {/* Company Header - only show if more than 1 job for this company */}
-                              {companyJobs.length > 1 && (
-                                <button
-                                  onClick={() => toggleCompanyCollapse(status.id, company)}
-                                  className="w-full flex items-center gap-2 px-3 py-2 bg-white rounded-lg hover:bg-gray-50 transition-colors border border-gray-200"
-                                >
-                                  {isCollapsed ? (
-                                    <ChevronRight className="w-4 h-4 text-gray-500" />
-                                  ) : (
-                                    <ChevronDown className="w-4 h-4 text-gray-500" />
-                                  )}
-                                  <span className="font-medium text-sm text-gray-700">{company}</span>
-                                  <Badge variant="secondary" className="ml-auto text-xs">
-                                    {companyJobs.length}
-                                  </Badge>
-                                </button>
-                              )}
+                        const collapseKey = `${status.id}-${dateKey}`;
+                        const isCollapsed = collapsedDates[collapseKey];
 
-                              {/* Jobs List */}
-                              {(!isCollapsed || companyJobs.length === 1) && (
-                                <div className="space-y-3">
-                                  {companyJobs.map((job, index) => {
-                                    // Calculate global index for drag and drop
-                                    const globalIndex = statusJobs.findIndex(j => j.id === job.id);
-
-                                    return (
-                                      <Draggable key={job.id} draggableId={job.id} index={globalIndex}>
-                                        {(provided, snapshot) => (
-                                          <div
-                                            ref={provided.innerRef}
-                                            {...provided.draggableProps}
-                                            {...provided.dragHandleProps}
-                                            className={snapshot.isDragging ? "opacity-50" : ""}
-                                          >
-                                            <JobCard
-                                              job={job}
-                                              onDelete={onJobDelete}
-                                              onUpdate={onJobUpdate}
-                                              isSelectionMode={isSelectionMode}
-                                              isSelected={selectedJobs.includes(job.id)}
-                                              onToggleSelect={toggleSelectJob}
-                                            />
-                                          </div>
-                                        )}
-                                      </Draggable>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {/* Collapsed state message */}
-                              {isCollapsed && companyJobs.length > 1 && (
-                                <div className="text-xs text-gray-400 text-center py-2">
-                                  {companyJobs.length} applications hidden
-                                </div>
-                              )}
+                        return (
+                          <div key={dateKey} className="space-y-2">
+                            {/* Date Header (Collapsible) */}
+                            <div
+                              className="flex items-center gap-2 px-1 pt-2 pb-1 cursor-pointer group/header"
+                              onClick={() => toggleDateCollapse(status.id, dateKey)}
+                            >
+                              <div className="h-px bg-gray-200 flex-1 group-hover/header:bg-gray-300 transition-colors"></div>
+                              <span className="text-xs font-medium text-gray-400 uppercase tracking-wider flex items-center gap-1 group-hover/header:text-gray-600 transition-colors select-none">
+                                {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                                {headerLabel}
+                                {isCollapsed && <span className="ml-1 text-gray-400">({dateJobs.length})</span>}
+                              </span>
+                              <div className="h-px bg-gray-200 flex-1 group-hover/header:bg-gray-300 transition-colors"></div>
                             </div>
-                          );
-                        })
-                      )}
+
+                            {/* Jobs List */}
+                            {!isCollapsed && (
+                              <div className="space-y-3">
+                                {dateJobs.map((job, index) => {
+                                  const globalIndex = statusJobs.findIndex(j => j.id === job.id); // Re-calculate for DnD accuracy
+
+                                  return (
+                                    <Draggable key={job.id} draggableId={job.id} index={globalIndex}>
+                                      {(provided, snapshot) => (
+                                        <div
+                                          ref={provided.innerRef}
+                                          {...provided.draggableProps}
+                                          {...provided.dragHandleProps}
+                                          className={snapshot.isDragging ? "opacity-50" : ""}
+                                        >
+                                          <JobCard
+                                            job={job}
+                                            onDelete={onJobDelete}
+                                            onUpdate={onJobUpdate}
+                                            isSelectionMode={isSelectionMode}
+                                            isSelected={selectedJobs.includes(job.id)}
+                                            onToggleSelect={toggleSelectJob}
+                                          />
+                                        </div>
+                                      )}
+                                    </Draggable>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })
+                      }
+
                       {provided.placeholder}
                     </div>
                   )}
