@@ -184,17 +184,6 @@ const MyProfile = () => {
     return (
         <div className="flex flex-col md:flex-row gap-6 p-6 max-w-7xl mx-auto relative">
 
-            {/* Save Button Floating/Fixed or Top Right */}
-            <div className="fixed bottom-6 right-6 md:absolute md:top-6 md:bottom-auto md:right-6 z-50">
-                <Button
-                    onClick={handleSaveProfile}
-                    disabled={isSaving}
-                    className="shadow-lg bg-indigo-600 hover:bg-indigo-700 text-white gap-2 rounded-full px-6 py-6 h-auto text-lg transition-transform hover:scale-105"
-                >
-                    {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-                    Save Changes
-                </Button>
-            </div>
             {/* Sidebar */}
             <div className="w-full md:w-1/3 lg:w-1/4 shrink-0">
                 <ProfileSidebar
@@ -214,6 +203,19 @@ const MyProfile = () => {
 
             {/* Main Content */}
             <div className="flex-1 space-y-8">
+                {/* Header with Title and Save Button */}
+                <div className="flex justify-between items-center border-b border-gray-100 pb-6">
+                    <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
+                    <Button
+                        onClick={handleSaveProfile}
+                        disabled={isSaving}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2"
+                    >
+                        {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                        Save Changes
+                    </Button>
+                </div>
+
                 <div className="space-y-6">
                     <h2 className="text-2xl font-bold text-gray-800">Professional Experience</h2>
                     <ExperienceSection

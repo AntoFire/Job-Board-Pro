@@ -90,7 +90,7 @@ exports.incomingJobWebhook = functions.https.onRequest(async (req, res) => {
 
                 if (userEmail) {
                     await resend.emails.send({
-                        from: 'Job Board Pro <alerts@yourdomain.com>',
+                        from: 'Job Board Pro <onboarding@resend.dev>', // Use default for testing
                         to: userEmail,
                         subject: `🎯 ${matchedJobs.length} New Jobs Found: ${watcher.name}`,
                         html: `
@@ -130,4 +130,36 @@ exports.incomingJobWebhook = functions.https.onRequest(async (req, res) => {
             return res.status(500).send("Internal Error");
         }
     });
+});
+
+
+/**
+ * 3. CRON: Daily Watcher Health Check
+ * Runs every day at 9:00 AM to ensure scrapers are active.
+ * Note: Requires Firebase Blaze Plan (Pay-as-you-go) to use Scheduled Functions.
+ */
+exports.checkDailyWatchers = functions.pubsub.schedule('every day 09:00').onRun(async (context) => {
+    console.log("☀️ Starting Daily Watcher Check...");
+    const snapshot = await db.collection("job_watchers").where("status", "==", "active").get();
+
+    if (snapshot.empty) {
+        console.log("No active watchers found.");
+        return null;
+    }
+
+    snapshot.forEach(doc => {
+        const watcher = doc.data();
+        const lastChecked = watcher.last_checked ? new Date(watcher.last_checked) : new Date(0);
+        const hoursSinceCheck = (new Date() - lastChecked) / (1000 * 60 * 60);
+
+        if (hoursSinceCheck > 24) {
+            console.warn(`⚠️ Watcher ${watcher.name} (${doc.id}) hasn't updated in ${Math.round(hoursSinceCheck)} hours.`);
+            // RETAIN: Here you would call the External Service API to force-run the robot
+            // await axios.post(`https://api.browse.ai/v2/robots/${watcher.external_id}/run`, ...);
+        } else {
+            console.log(`✅ Watcher ${watcher.name} is healthy (checked ${Math.round(hoursSinceCheck)}h ago).`);
+        }
+    });
+
+    return null;
 });
