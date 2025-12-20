@@ -193,6 +193,34 @@ export const base44 = {
                 return { success: true };
             }
         },
+        JobWatcher: {
+            list: async () => {
+                const uid = getCurrentUid();
+                const q = query(collection(db, 'job_watchers'), where('uid', '==', uid));
+                const snapshot = await getDocs(q);
+                return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            },
+            create: async (data) => {
+                const uid = getCurrentUid();
+                const newWatcher = {
+                    ...data,
+                    uid,
+                    created_date: new Date().toISOString(),
+                    last_checked: null
+                };
+                const docRef = await addDoc(collection(db, 'job_watchers'), newWatcher);
+                return { id: docRef.id, ...newWatcher };
+            },
+            update: async (id, data) => {
+                const docRef = doc(db, 'job_watchers', id);
+                await updateDoc(docRef, data);
+                return { id, ...data };
+            },
+            delete: async (id) => {
+                await deleteDoc(doc(db, 'job_watchers', id));
+                return { success: true };
+            }
+        },
         User: {
             list: async () => {
                 // Admin use mainly

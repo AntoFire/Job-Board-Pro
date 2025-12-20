@@ -12,29 +12,54 @@ export default function WatcherList({ isOpen, onClose }) {
     const queryClient = useQueryClient();
     const { toast } = useToast();
 
-    // Mocking data fetching for now, eventually replace with base44.entities.JobWatcher.list()
-    // const { data: watchers = [] } = useQuery(...)
-    const [watchers, setWatchers] = useState([]); // Temporary local state
+    // React Query for data fetching
+    const { data: watchers = [], isLoading } = useQuery({
+        queryKey: ["watchers"],
+        queryFn: base44.entities.JobWatcher.list,
+    });
+
+    // Mutations
+    const createMutation = useMutation({
+        mutationFn: base44.entities.JobWatcher.create,
+        onSuccess: () => {
+            queryClient.invalidateQueries(["watchers"]);
+            toast({
+                title: "Watcher Added",
+                description: "Now monitoring for new jobs",
+                className: "bg-slate-900 text-white border-slate-800 opacity-100 shadow-xl"
+            });
+            setShowAdd(false);
+        }
+    });
+
+    const updateMutation = useMutation({
+        mutationFn: ({ id, data }) => base44.entities.JobWatcher.update(id, data),
+        onSuccess: () => queryClient.invalidateQueries(["watchers"])
+    });
+
+    const deleteMutation = useMutation({
+        mutationFn: base44.entities.JobWatcher.delete,
+        onSuccess: () => queryClient.invalidateQueries(["watchers"])
+    });
 
     const handleAddWatcher = (newWatcher) => {
-        const watcherWithId = { ...newWatcher, id: Date.now().toString() };
-        setWatchers([...watchers, watcherWithId]);
-        setShowAdd(false);
-        toast({
-            title: "Watcher Added",
-            description: `Now monitoring ${newWatcher.name}`,
-            className: "bg-slate-900 text-white border-slate-800 opacity-100 shadow-xl"
-        });
+        createMutation.mutate(newWatcher);
     };
 
     const removeWatcher = (id) => {
-        setWatchers(watchers.filter(w => w.id !== id));
+        if (confirm("Stop monitoring this page?")) {
+            deleteMutation.mutate(id);
+        }
     };
 
     const toggleStatus = (id) => {
-        setWatchers(watchers.map(w =>
-            w.id === id ? { ...w, status: w.status === 'active' ? 'paused' : 'active' } : w
-        ));
+        const watcher = watchers.find(w => w.id === id);
+        if (watcher) {
+            updateMutation.mutate({
+                id,
+                data: { status: watcher.status === 'active' ? 'paused' : 'active' }
+            });
+        }
     };
 
     if (!isOpen) return null;
