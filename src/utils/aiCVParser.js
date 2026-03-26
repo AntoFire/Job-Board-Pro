@@ -1,6 +1,6 @@
 import { base44 } from "@/api/base44Client";
 
-const SHARED_GEMINI_KEY = "AIzaSyATZyBOzfrdTun6XPaxYAtOltJUcumshrk";
+const SHARED_GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 /**
  * Parses a CV file using Gemini 1.5 Pro with robust error handling and recursive data extraction.
@@ -63,7 +63,6 @@ export async function parseCVWithGemini(file, onProgress = () => { }) {
             }
         }
 
-        console.log("AI Raw Params:", params);
 
         // 4. Recursive Extraction (The "Silver Bullet")
         const findDataRecursively = (obj, targetKeys) => {
