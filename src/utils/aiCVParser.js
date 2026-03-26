@@ -9,6 +9,13 @@ const SHARED_GEMINI_KEY = import.meta.env.VITE_GEMINI_API_KEY;
  * @returns {Promise<Object>} - Standardized data object or throws error.
  */
 export async function parseCVWithGemini(file, onProgress = () => { }) {
+    if (!SHARED_GEMINI_KEY) {
+        return {
+            success: false,
+            error: "Gemini API key is not configured. Please set VITE_GEMINI_API_KEY in your environment."
+        };
+    }
+
     try {
         // 1. Upload
         onProgress("Uploading CV...");

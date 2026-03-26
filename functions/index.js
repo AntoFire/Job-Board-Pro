@@ -1,14 +1,26 @@
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const axios = require("axios");
-const cors = require("cors")({
-    origin: [
-        "https://jobboardpro-410a9.web.app",
-        "https://jobboardpro-410a9.firebaseapp.com"
-    ],
-    credentials: true
-});
+const ALLOWED_ORIGINS = [
+    "https://jobboardpro-410a9.web.app",
+    "https://jobboardpro-410a9.firebaseapp.com",
+];
+
+// Allow localhost when running in the Firebase emulator
+if (process.env.FUNCTIONS_EMULATOR === "true") {
+    ALLOWED_ORIGINS.push("http://localhost:5173", "http://localhost:3000");
+}
+
+const cors = require("cors")({ origin: ALLOWED_ORIGINS, credentials: true });
 const { Resend } = require("resend");
+
+// Validate required environment variables at cold start
+const REQUIRED_ENV_VARS = ["RESEND_API_KEY", "WEBHOOK_SECRET"];
+REQUIRED_ENV_VARS.forEach((key) => {
+    if (!process.env[key]) {
+        console.error(`Missing required environment variable: ${key}`);
+    }
+});
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
