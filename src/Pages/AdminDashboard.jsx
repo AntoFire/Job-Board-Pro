@@ -30,12 +30,11 @@ export default function AdminDashboard() {
     const checkAuth = async () => {
       try {
         const user = await base44.auth.me();
-        console.log("AdminDashboard Auth Check:", user);
         setCurrentUser(user);
 
         if (user.role !== 'admin') {
-          console.warn("User is not admin, redirecting...", user.role);
-          // window.location.href = '/'; // DISABLED FOR MOCK MODE
+          window.location.href = '/';
+          return;
         }
       } catch (error) {
         console.error("Auth check failed:", error);
